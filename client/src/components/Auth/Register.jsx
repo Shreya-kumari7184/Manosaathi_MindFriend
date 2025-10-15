@@ -1,10 +1,10 @@
-
 import React, { useState } from "react";
 import { useAuth } from "../../contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 
 const Register = ({ switchToLogin }) => {
   const [userData, setUserData] = useState({
+    name: "",        // ✅ add name
     email: "",
     password: "",
     confirmPassword: "",
@@ -23,80 +23,40 @@ const Register = ({ switchToLogin }) => {
     });
   };
 
-//   const handleSubmit = async (e) => {
-//     e.preventDefault();
-//     setLoading(true);
-//     setError("");
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError("");
 
-//     // Validation
-//     if (userData.password !== userData.confirmPassword) {
-//       setError("Passwords do not match");
-//       setLoading(false);
-//       return;
-//     }
+    // Password checks
+    if (userData.password !== userData.confirmPassword) {
+      setError("Passwords do not match");
+      setLoading(false);
+      return;
+    }
 
-//     if (userData.password.length < 6) {
-//       setError("Password must be at least 6 characters long");
-//       setLoading(false);
-//       return;
-//     }
+    if (userData.password.length < 6) {
+      setError("Password must be at least 6 characters long");
+      setLoading(false);
+      return;
+    }
 
-//     const { confirmPassword, ...registrationData } = userData;
+    // ✅ Force student name = Anonymous Student
+    const { confirmPassword, ...registrationData } = userData;
+    if (registrationData.role === "student") {
+      registrationData.name = "Anonymous Student";
+    }
 
-//     // ✅ Call register from AuthContext
-//     const result = await register(registrationData);
+    const result = await register(registrationData);
 
-//     if (!result.success) {
-//       setError(result.message || "Registration failed");
-//     } else {
-//       // ✅ Get user from localStorage (set in AuthContext.register)
-//       const storedUser = localStorage.getItem("user");
-//       if (storedUser) {
-//         const parsedUser = JSON.parse(storedUser);
-//         const role = parsedUser.data.role;
+    if (!result.success) {
+      setError(result.message || "Registration failed");
+    } else {
+      navigate("/dashboard");
+    }
 
-//         if (role === "student") {
-//           navigate("/student-dashboard");
-//         } else if (parsedUser.role === "counselor") {
-//           navigate("/counselor-dashboard");
-//         } else if (parsedUser.role === "admin") {
-//           navigate("/admin-dashboard");
-//         }
-//       }
-//     }
-
-//     setLoading(false);
-//   };
-const handleSubmit = async (e) => {
-  e.preventDefault();
-  setLoading(true);
-  setError('');
-
-  if (userData.password !== userData.confirmPassword) {
-    setError('Passwords do not match');
     setLoading(false);
-    return;
-  }
-
-  if (userData.password.length < 6) {
-    setError('Password must be at least 6 characters long');
-    setLoading(false);
-    return;
-  }
-
-  const { confirmPassword, ...registrationData } = userData;
-  const result = await register(registrationData);
-
-  if (!result.success) {
-    setError(result.message || 'Registration failed');
-  } else {
-    // ✅ Redirect to central dashboard route
-    navigate('/dashboard');
-  }
-
-  setLoading(false);
-};
-
+  };
 
   return (
     <div className="max-w-md mx-auto bg-white rounded-lg shadow-md overflow-hidden">
@@ -112,6 +72,34 @@ const handleSubmit = async (e) => {
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          {/* ✅ Name Field */}
+          <div>
+            <label
+              className="block text-gray-700 text-sm font-bold mb-2"
+              htmlFor="name"
+            >
+              Full Name
+            </label>
+            <input
+              type="text"
+              id="name"
+              name="name"
+              value={userData.role === "student" ? "Anonymous Student" : userData.name}
+              onChange={handleChange}
+              className="w-full px-3 py-2 border border-gray-300 rounded-md 
+                         focus:outline-none focus:ring-2 focus:ring-primary-500 
+                         transition-colors duration-200"
+              required
+              placeholder={
+                userData.role === "student"
+                  ? "Anonymous Student"
+                  : "Enter your full name"
+              }
+              disabled={userData.role === "student"} // student cannot change
+            />
+          </div>
+
+          {/* Email */}
           <div>
             <label
               className="block text-gray-700 text-sm font-bold mb-2"
@@ -125,12 +113,15 @@ const handleSubmit = async (e) => {
               name="email"
               value={userData.email}
               onChange={handleChange}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500 transition-colors duration-200"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md 
+                         focus:outline-none focus:ring-2 focus:ring-primary-500 
+                         transition-colors duration-200"
               required
               placeholder="Enter your college email"
             />
           </div>
 
+          {/* Role */}
           <div>
             <label
               className="block text-gray-700 text-sm font-bold mb-2"
@@ -143,7 +134,9 @@ const handleSubmit = async (e) => {
               name="role"
               value={userData.role}
               onChange={handleChange}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500 transition-colors duration-200"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md 
+                         focus:outline-none focus:ring-2 focus:ring-primary-500 
+                         transition-colors duration-200"
             >
               <option value="student">Student</option>
               <option value="counselor">Counselor</option>
@@ -151,6 +144,7 @@ const handleSubmit = async (e) => {
             </select>
           </div>
 
+          {/* Password */}
           <div>
             <label
               className="block text-gray-700 text-sm font-bold mb-2"
@@ -164,13 +158,16 @@ const handleSubmit = async (e) => {
               name="password"
               value={userData.password}
               onChange={handleChange}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500 transition-colors duration-200"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md 
+                         focus:outline-none focus:ring-2 focus:ring-primary-500 
+                         transition-colors duration-200"
               required
               minLength="6"
               placeholder="At least 6 characters"
             />
           </div>
 
+          {/* Confirm Password */}
           <div>
             <label
               className="block text-gray-700 text-sm font-bold mb-2"
@@ -184,16 +181,22 @@ const handleSubmit = async (e) => {
               name="confirmPassword"
               value={userData.confirmPassword}
               onChange={handleChange}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500 transition-colors duration-200"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md 
+                         focus:outline-none focus:ring-2 focus:ring-primary-500 
+                         transition-colors duration-200"
               required
               placeholder="Confirm your password"
             />
           </div>
 
+          {/* Submit */}
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-primary-600 hover:bg-primary-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline disabled:opacity-50 transition-colors duration-200"
+            className="w-full bg-primary-600 hover:bg-primary-700 text-white 
+                       font-bold py-2 px-4 rounded focus:outline-none 
+                       focus:shadow-outline disabled:opacity-50 
+                       transition-colors duration-200"
           >
             {loading ? (
               <span className="flex items-center justify-center">
@@ -214,7 +217,8 @@ const handleSubmit = async (e) => {
                   <path
                     className="opacity-75"
                     fill="currentColor"
-                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 
+                       1.135 5.824 3 7.938l3-2.647z"
                   ></path>
                 </svg>
                 Creating Account...
@@ -225,6 +229,7 @@ const handleSubmit = async (e) => {
           </button>
         </form>
 
+        {/* Switch to login */}
         <div className="mt-6 text-center">
           <p className="text-gray-600">
             Already have an account?{" "}
@@ -242,3 +247,4 @@ const handleSubmit = async (e) => {
 };
 
 export default Register;
+

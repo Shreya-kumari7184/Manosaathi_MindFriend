@@ -29,39 +29,7 @@ const Login = ({ switchToRegister }) => {
   };
 
 
-// const handleSubmit = async (e) => {
-//   e.preventDefault();
-//   setLoading(true);
-//   setError('');
 
-//   if (!credentials.email || !credentials.password) {
-//     setError('Please fill in all fields');
-//     setLoading(false);
-//     return;
-//   }
-
-//   const result = await login(credentials);
-
-//   if (!result.success) {
-//     setError(result.message);
-//   } else {
-//     const storedUser = localStorage.getItem('user');
-
-//     if (storedUser) {
-//       try {
-//         const userData = JSON.parse(storedUser);
-//         const role = userData.data.role; // ✅ Always use userData.data.role
-//         if (role === "student") navigate("/student-dashboard");
-//         else if (role === "counselor") navigate("/counselor-dashboard");
-//         else if (role === "admin") navigate("/admin-dashboard");
-//       } catch (parseError) {
-//         console.error('❌ Error parsing stored user data:', parseError);
-//       }
-//     }
-//   }
-
-//   setLoading(false);
-// };
 const handleSubmit = async (e) => {
   e.preventDefault();
   setLoading(true);

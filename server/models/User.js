@@ -2,6 +2,10 @@ const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 
 const userSchema = new mongoose.Schema({
+  name: {
+    type: String,
+    required: true
+  },
   email: {
     type: String,
     required: true,
@@ -18,6 +22,10 @@ const userSchema = new mongoose.Schema({
     type: String,
     enum: ['student', 'counselor', 'admin'],
     required: true
+  },
+  anonymousCode: {
+    type: String,
+    unique: false
   },
   createdAt: {
     type: Date,
@@ -39,6 +47,14 @@ userSchema.pre('save', async function(next) {
 userSchema.methods.comparePassword = async function (enteredPassword) {
   return await bcrypt.compare(enteredPassword, this.password);
 };
+
+// Generate anonymous code once for students
+userSchema.pre('save', function(next) {
+  if (this.isNew && this.role === 'student' && !this.anonymousCode) {
+    this.anonymousCode = `STU-${Math.floor(1000 + Math.random()*9000)}`;
+  }
+  next();
+});
 
 
 module.exports = mongoose.model('User', userSchema);

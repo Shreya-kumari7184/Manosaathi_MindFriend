@@ -1,102 +1,5 @@
-// import React from 'react';
-// import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-// import { AuthProvider, useAuth } from './contexts/AuthContext';
-// import Header from './components/Layout/Header';
-// import Footer from './components/Layout/Footer';
-// import Home from './pages/Home';
-// import AuthPage from './pages/AuthPage';
-// import Dashboard from './pages/Dashboard';
-// import './App.css';
 
-// // Protected Route Component
-// const ProtectedRoute = ({ children }) => {
-//   const { user } = useAuth();
-//   return user ? children : <Navigate to="/auth" />;
-//   if (allowedRoles && !allowedRoles.includes(user.role)) {
-//     return <Navigate to="/" />; // or maybe a 403 page
-//   }
-//   return children;
-// };
-
-// // Public Route Component (redirect to dashboard if logged in)
-// const PublicRoute = ({ children }) => {
-//   const { user } = useAuth();
-//   return !user ? children : <Navigate to="/dashboard" />;
-// };
-
-// function AppContent() {
-//   return (
-//     <div className="App flex flex-col min-h-screen">
-//       <Header />
-//       <main className="flex-grow">
-//         <Routes>
-//           <Route path="/" element={<Home />} />
-//           <Route
-//             path="/auth"
-//             element={
-//               <PublicRoute>
-//                 <AuthPage />
-//               </PublicRoute>
-//             }
-//           />
-//           <Route
-//             path="/dashboard"
-//             element={
-//               <ProtectedRoute>
-//                 <Dashboard />
-//               </ProtectedRoute>
-//             }
-//           />
-//           {/* Student Dashboard */}
-//           <Route
-//             path="/student-dashboard"
-//             element={
-//               <ProtectedRoute allowedRoles={["student"]}>
-//                 <Dashboard type="student" />
-//               </ProtectedRoute>
-//             }
-//           />
-
-//           {/* Counselor Dashboard */}
-//           <Route
-//             path="/counselor-dashboard"
-//             element={
-//               <ProtectedRoute allowedRoles={["counselor"]}>
-//                 <Dashboard type="counselor" />
-//               </ProtectedRoute>
-//             }
-//           />
-
-//           {/* Admin Dashboard */}
-//           <Route
-//             path="/admin-dashboard"
-//             element={
-//               <ProtectedRoute allowedRoles={["admin"]}>
-//                 <Dashboard type="admin" />
-//               </ProtectedRoute>
-//             }
-//           />
-
-//           <Route path="*" element={<Navigate to="/" />} />
-//         </Routes>
-//       </main>
-//       <Footer />
-//     </div>
-//   );
-// }
-
-// function App() {
-//   return (
-//     <Router>
-//       <AuthProvider>
-//         <AppContent />
-//       </AuthProvider>
-//     </Router>
-//   );
-// }
-
-// export default App;
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import Header from './components/Layout/Header';
@@ -104,6 +7,10 @@ import Footer from './components/Layout/Footer';
 import Home from './pages/Home';
 import AuthPage from './pages/AuthPage';
 import Dashboard from './pages/Dashboard';
+import AssessmentForm from './components/Assessment/AssessmentForm';
+
+// Lazy load the PeerSupportForum component
+const PeerSupportForum = lazy(() => import('./components/PeerChat/PeerSupportForum'));
 import './App.css';
 
 // ✅ Protected Route with role support
@@ -170,6 +77,30 @@ function AppContent() {
             element={
               <ProtectedRoute allowedRoles={["student"]}>
                 <Dashboard type="student" />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Wellness Assessment */}
+          <Route
+            path="/assessment"
+            element={
+              <ProtectedRoute allowedRoles={["student"]}>
+                <AssessmentForm />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Peer Support Forum */}
+          <Route
+            path="/peer-support"
+            element={
+              <ProtectedRoute allowedRoles={["student"]}>
+                <div className="container mx-auto py-6">
+                  <Suspense fallback={<div>Loading...</div>}>
+                    <PeerSupportForum />
+                  </Suspense>
+                </div>
               </ProtectedRoute>
             }
           />
